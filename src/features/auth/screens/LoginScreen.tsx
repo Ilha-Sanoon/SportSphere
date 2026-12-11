@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Feather } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Input } from '../../../components';
@@ -9,12 +10,10 @@ import { loginUser } from '../store/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { loginSchema } from '../validation';
 import type { LoginFormValues } from '../validation';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { AuthStackParamList } from '../navigation/types';
 
-type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
-
-export function LoginScreen({ navigation, route }: Props) {
+export function LoginScreen() {
+  const { registrationSuccess } =
+    useLocalSearchParams<'/(auth)/login'>();
   const dispatch = useAppDispatch();
   const authStatus = useAppSelector((state) => state.auth.status);
   const authError = useAppSelector((state) => state.auth.error);
@@ -37,7 +36,7 @@ export function LoginScreen({ navigation, route }: Props) {
       eyebrow="Welcome back"
       title="Welcome back"
     >
-      {route.params?.registrationSuccess ? (
+      {registrationSuccess === 'true' ? (
         <InlineMessage
           message="Registration request submitted. DummyJSON does not save new accounts, so use the demo account below to sign in."
           tone="success"
@@ -121,7 +120,7 @@ export function LoginScreen({ navigation, route }: Props) {
         <Text style={styles.promptText}>New to SportSphere?</Text>
         <Pressable
           accessibilityRole="button"
-          onPress={() => navigation.navigate('Register')}
+          onPress={() => router.push('/(auth)/register')}
           style={styles.linkButton}
         >
           <Text style={styles.linkText}>Create an account</Text>

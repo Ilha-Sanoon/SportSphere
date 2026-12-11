@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -17,6 +17,7 @@ export interface ScreenProps {
   keyboardAvoiding?: boolean;
   horizontalPadding?: number;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  refreshControl?: ReactElement;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -26,6 +27,7 @@ export function Screen({
   keyboardAvoiding = true,
   horizontalPadding,
   contentContainerStyle,
+  refreshControl,
   style,
 }: ScreenProps) {
   const { width } = useWindowDimensions();
@@ -40,6 +42,7 @@ export function Screen({
         { paddingHorizontal: responsivePadding },
         contentContainerStyle,
       ]}
+      refreshControl={refreshControl}
       keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       keyboardShouldPersistTaps="handled"
       style={styles.flex}

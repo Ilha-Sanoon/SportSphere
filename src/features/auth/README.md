@@ -13,10 +13,11 @@ documented DummyJSON demo account:
 
 Registration calls `POST https://dummyjson.com/users/add`. DummyJSON simulates
 this request and does not save new accounts, so the submitted details cannot be
-used to log in. After the simulated request succeeds, the app returns to Login
-and displays this limitation.
+used to log in. After the simulated request succeeds, Expo Router returns to
+Login and displays this limitation.
 
 Tokens are stored as one JSON value through SecureStore. On app launch, the
 saved access token is checked with `/auth/me`; an expired access token is
 refreshed with `/auth/refresh` when possible. Signing out deletes the secure
-token entry.
+token entry. Authentication screens live in `src/features/auth/screens`, while
+Expo Router layouts and route files live in `src/app`.
