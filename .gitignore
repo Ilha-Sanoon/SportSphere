@@ -45,3 +45,6 @@ yarn-error.*
 
 # Local AI agent instructions
 AGENTS.md
+
+# Test coverage
+coverage/

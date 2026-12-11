@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
+import { expect, test } from '@jest/globals';
 import { configureStore } from '@reduxjs/toolkit';
 import favouritesReducer, {
   addFavourite,
@@ -15,7 +14,7 @@ const arsenal = {
   strLeague: 'English Premier League',
 };
 
-async function waitFor(predicate) {
+async function waitFor(predicate: () => boolean): Promise<void> {
   for (let attempt = 0; attempt < 30; attempt += 1) {
     if (predicate()) {
       return;
@@ -24,17 +23,17 @@ async function waitFor(predicate) {
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
 
-  assert.fail('Timed out waiting for the favourites listener.');
+  throw new Error('Timed out waiting for the favourites listener.');
 }
 
 test('hydration reads saved teams without persisting an initial empty list', async () => {
   const savedTeams = [arsenal];
-  const writes = [];
+  const writes: { userId: string; teams: typeof savedTeams }[] = [];
   const storage = {
     async load() {
       return savedTeams;
     },
-    async save(userId, teams) {
+    async save(userId: string, teams: typeof savedTeams) {
       writes.push({ userId, teams });
     },
   };
@@ -50,8 +49,8 @@ test('hydration reads saved teams without persisting an initial empty list', asy
     () => store.getState().favourites.hydrationStatus === 'ready',
   );
 
-  assert.deepEqual(store.getState().favourites.teams, savedTeams);
-  assert.deepEqual(writes, []);
+  expect(store.getState().favourites.teams).toEqual(savedTeams);
+  expect(writes).toEqual([]);
 
   store.dispatch(
     addFavourite({
@@ -66,6 +65,6 @@ test('hydration reads saved teams without persisting an initial empty list', asy
   );
   await waitFor(() => writes.length === 1);
 
-  assert.equal(writes[0].userId, 'user-1');
-  assert.equal(writes[0].teams.length, 2);
+  expect(writes[0].userId).toBe('user-1');
+  expect(writes[0].teams).toHaveLength(2);
 });

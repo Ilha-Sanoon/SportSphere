@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
+import { expect, test } from '@jest/globals';
 import favouritesReducer, {
   addFavourite,
   hydrateFavouritesRequested,
@@ -17,7 +16,7 @@ const arsenal = {
   strLeague: 'English Premier League',
 };
 
-function hydratedState(userId, teams = []) {
+function hydratedState(userId: string, teams: typeof arsenal[] = []) {
   const request = hydrateFavouritesRequested(userId);
   let state = favouritesReducer(undefined, request);
 
@@ -39,16 +38,16 @@ test('adding a favourite prevents duplicate team IDs and removing clears it', ()
   state = favouritesReducer(state, addAction);
   state = favouritesReducer(state, addAction);
 
-  assert.equal(state.teams.length, 1);
-  assert.equal(selectIsFavourite({ favourites: state }, arsenal.idTeam), true);
+  expect(state.teams).toHaveLength(1);
+  expect(selectIsFavourite({ favourites: state }, arsenal.idTeam)).toBe(true);
 
   state = favouritesReducer(
     state,
     removeFavourite({ userId: 'user-1', teamId: arsenal.idTeam }),
   );
 
-  assert.deepEqual(state.teams, []);
-  assert.equal(selectIsFavourite({ favourites: state }, arsenal.idTeam), false);
+  expect(state.teams).toEqual([]);
+  expect(selectIsFavourite({ favourites: state }, arsenal.idTeam)).toBe(false);
 });
 
 test('toggling adds and removes a favourite by its team ID', () => {
@@ -56,10 +55,10 @@ test('toggling adds and removes a favourite by its team ID', () => {
   const toggleAction = toggleFavourite({ userId: 'user-1', team: arsenal });
 
   state = favouritesReducer(state, toggleAction);
-  assert.equal(state.teams.length, 1);
+  expect(state.teams).toHaveLength(1);
 
   state = favouritesReducer(state, toggleAction);
-  assert.deepEqual(state.teams, []);
+  expect(state.teams).toEqual([]);
 });
 
 test('hydrating another account clears old summaries and ignores stale results', () => {
@@ -67,7 +66,7 @@ test('hydrating another account clears old summaries and ignores stale results',
   const secondRequest = hydrateFavouritesRequested('user-2');
   let state = favouritesReducer(stateForFirstUser, secondRequest);
 
-  assert.deepEqual(state.teams, []);
+  expect(state.teams).toEqual([]);
 
   state = favouritesReducer(
     state,
@@ -78,6 +77,6 @@ test('hydrating another account clears old summaries and ignores stale results',
     }),
   );
 
-  assert.equal(state.userId, 'user-2');
-  assert.deepEqual(state.teams, []);
+  expect(state.userId).toBe('user-2');
+  expect(state.teams).toEqual([]);
 });
