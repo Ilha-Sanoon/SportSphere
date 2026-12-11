@@ -25,6 +25,12 @@ export interface ThemeColors {
   error: string;
   warning: string;
   favourite: string;
+  heroImageOverlay: string;
+  brandRing: string;
+  brandRingSubtle: string;
+  heroMarkOverlay: string;
+  heroText: string;
+  heroAccent: string;
 }
 
 export const lightColors: ThemeColors = {
@@ -45,6 +51,12 @@ export const lightColors: ThemeColors = {
   error: '#B42318',
   warning: '#805600',
   favourite: '#C92A50',
+  heroImageOverlay: 'rgba(18,55,42,0.38)',
+  brandRing: 'rgba(181,229,80,0.15)',
+  brandRingSubtle: 'rgba(181,229,80,0.12)',
+  heroMarkOverlay: 'rgba(255,255,255,0.12)',
+  heroText: '#FFFFFF',
+  heroAccent: '#B5E550',
 };
 
 export const darkColors: ThemeColors = {
@@ -52,7 +64,7 @@ export const darkColors: ThemeColors = {
   surface: '#1C2A22',
   primary: '#B5E550',
   secondary: '#8EBA9B',
-  accent: '#D5F28E',
+  accent: '#304A37',
   textPrimary: '#F3F5EE',
   textSecondary: '#C1CCC4',
   textOnPrimary: '#12372A',
@@ -64,4 +76,10 @@ export const darkColors: ThemeColors = {
   error: '#FF8A80',
   warning: '#FFD166',
   favourite: '#FF7A99',
+  heroImageOverlay: 'rgba(5,12,8,0.58)',
+  brandRing: 'rgba(18,55,42,0.16)',
+  brandRingSubtle: 'rgba(18,55,42,0.12)',
+  heroMarkOverlay: 'rgba(255,255,255,0.1)',
+  heroText: '#FFFFFF',
+  heroAccent: '#D5F28E',
 };

@@ -9,7 +9,8 @@ import {
   View,
 } from 'react-native';
 import type { TextInputProps } from 'react-native';
-import { radius, spacing, theme, typography } from '../theme';
+import { radius, spacing, typography } from '../theme';
+import { useAppTheme } from '../theme/useAppTheme';
 
 type FeatherName = ComponentProps<typeof Feather>['name'];
 
@@ -49,6 +50,7 @@ export function Input({
   style,
   ...textInputProps
 }: InputProps) {
+  const colors = useAppTheme().colors;
   const [focused, setFocused] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const isDisabled = disabled || !editable;
@@ -59,10 +61,10 @@ export function Input({
       : 'eye'
     : trailingIcon;
   const borderColor = errorMessage
-    ? theme.colors.error
+    ? colors.error
     : focused
-      ? theme.colors.primary
-      : theme.colors.border;
+      ? colors.primary
+      : colors.border;
 
   function handleFocus(event: Parameters<NonNullable<TextInputProps['onFocus']>>[0]) {
     setFocused(true);
@@ -84,19 +86,19 @@ export function Input({
 
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>
       <View
         style={[
           styles.field,
-          { borderColor },
+          { backgroundColor: colors.inputBackground, borderColor },
           focused && styles.fieldFocused,
-          isDisabled && styles.fieldDisabled,
+          isDisabled && { backgroundColor: colors.disabledBackground },
         ]}
       >
         {leadingIcon ? (
           <Feather
             accessible={false}
-            color={theme.colors.textSecondary}
+            color={colors.textSecondary}
             name={leadingIcon}
             size={18}
           />
@@ -110,9 +112,9 @@ export function Input({
           onChangeText={onChangeText}
           onFocus={handleFocus}
           placeholder={placeholder}
-          placeholderTextColor={theme.colors.textSecondary}
+          placeholderTextColor={colors.textSecondary}
           secureTextEntry={isSecure}
-          style={[styles.textInput, style]}
+          style={[styles.textInput, { color: colors.textPrimary }, style]}
           value={value}
         />
         {visibleTrailingIcon ? (
@@ -131,7 +133,7 @@ export function Input({
           >
             <Feather
               accessible={false}
-              color={theme.colors.textSecondary}
+              color={colors.textSecondary}
               name={visibleTrailingIcon}
               size={18}
             />
@@ -139,7 +141,7 @@ export function Input({
         ) : null}
       </View>
       {errorMessage ? (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <Text accessibilityRole="alert" style={[styles.error, { color: colors.error }]}>
           {errorMessage}
         </Text>
       ) : null}
@@ -152,14 +154,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   label: {
-    color: theme.colors.textPrimary,
     ...typography.caption,
     fontWeight: '600',
   },
   field: {
     alignItems: 'center',
-    backgroundColor: theme.colors.inputBackground,
-    borderColor: theme.colors.border,
     borderRadius: radius.medium,
     borderWidth: 1,
     flexDirection: 'row',
@@ -170,11 +169,7 @@ const styles = StyleSheet.create({
   fieldFocused: {
     borderWidth: 2,
   },
-  fieldDisabled: {
-    backgroundColor: theme.colors.disabledBackground,
-  },
   textInput: {
-    color: theme.colors.textPrimary,
     flex: 1,
     minHeight: 48,
     paddingVertical: spacing.sm,
@@ -188,7 +183,6 @@ const styles = StyleSheet.create({
     minWidth: 48,
   },
   error: {
-    color: theme.colors.error,
     ...typography.caption,
   },
 });

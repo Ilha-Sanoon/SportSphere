@@ -43,10 +43,15 @@ import {
   getTeamLinkScheme,
   isValidTeamId,
 } from '../../sharing/teamSharing';
-import { radius, spacing, theme, typography } from '../../../theme';
+import { radius, spacing, typography } from '../../../theme';
+import type { ThemeColors } from '../../../theme/colors';
+import { useAppTheme } from '../../../theme/useAppTheme';
+import { useThemeStyles } from '../../../theme/useThemeStyles';
 import { TeamBadge } from '../components/TeamBadge';
 
 export function TeamDetailsScreen() {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const dispatch = useAppDispatch();
   const { teamId } = useLocalSearchParams<{ teamId?: string | string[] }>();
   const resolvedTeamId = typeof teamId === 'string' ? teamId : null;
@@ -171,6 +176,8 @@ function TeamProfile({
   onToggleFavourite: () => void;
   onShare: () => void;
 }) {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const badge = team.strBadge || team.strLogo;
   const bannerImages = [
     team.strBanner,
@@ -188,6 +195,12 @@ function TeamProfile({
       ? bannerState
       : { key: bannerKey, index: 0, loading: bannerImages.length > 0 };
   const bannerUri = bannerImages[currentBannerState.index];
+  const heroTextColor = bannerUri
+    ? theme.colors.heroText
+    : theme.colors.textOnPrimary;
+  const heroAccentColor = bannerUri
+    ? theme.colors.heroAccent
+    : theme.colors.accent;
 
   return (
     <>
@@ -240,10 +253,16 @@ function TeamProfile({
           />
         </View>
         <View style={styles.heroContent}>
-          <Text style={styles.heroEyebrow}>{team.strLeague || 'SOCCER'}</Text>
-          <Text style={styles.heroTeamName}>{team.strTeam}</Text>
+          <Text style={[styles.heroEyebrow, { color: heroAccentColor }]}>
+            {team.strLeague || 'SOCCER'}
+          </Text>
+          <Text style={[styles.heroTeamName, { color: heroTextColor }]}>
+            {team.strTeam}
+          </Text>
           {team.strAlternate ? (
-            <Text style={styles.heroAlternate}>{team.strAlternate}</Text>
+            <Text style={[styles.heroAlternate, { color: heroTextColor }]}>
+              {team.strAlternate}
+            </Text>
           ) : null}
         </View>
         <View style={styles.badgeWrap}>
@@ -417,6 +436,8 @@ function TeamStat({
   label: string;
   value?: string | null;
 }) {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   return (
     <View style={styles.stat}>
       <Feather
@@ -441,211 +462,214 @@ const absoluteFill = {
   left: 0,
 };
 
-const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-  },
-  navBar: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-  },
-  navTitle: {
-    color: theme.colors.secondary,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-  },
-  navTagline: {
-    color: theme.colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  storageNotice: {
-    paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.md,
-  },
-  hero: {
-    backgroundColor: theme.colors.primary,
-    height: 244,
-    justifyContent: 'flex-end',
-    overflow: 'visible',
-  },
-  heroImage: {
-    ...absoluteFill,
-    opacity: 0.56,
-  },
-  heroFallback: {
-    ...absoluteFill,
-    backgroundColor: theme.colors.primary,
-  },
-  heroShade: {
-    ...absoluteFill,
-    backgroundColor: 'rgba(18,55,42,0.38)',
-  },
-  bannerLoader: {
-    ...absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroFavourite: {
-    position: 'absolute',
-    right: spacing.xl,
-    top: spacing.xl,
-    zIndex: 1,
-  },
-  heroContent: {
-    gap: spacing.xs,
-    padding: spacing.xl,
-    paddingBottom: spacing.xxl,
-  },
-  heroEyebrow: {
-    color: theme.colors.accent,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-  },
-  heroTeamName: {
-    color: theme.colors.textOnPrimary,
-    ...typography.largeHeading,
-  },
-  heroAlternate: {
-    color: theme.colors.textOnPrimary,
-    ...typography.caption,
-  },
-  badgeWrap: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderRadius: radius.large,
-    borderWidth: 1,
-    bottom: -34,
-    height: 76,
-    justifyContent: 'center',
-    position: 'absolute',
-    right: spacing.xl,
-    width: 76,
-  },
-  mainContent: {
-    gap: spacing.xl,
-    paddingBottom: spacing.giant,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xxl,
-  },
-  sectionHeading: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-    justifyContent: 'space-between',
-    paddingRight: 82,
-  },
-  eyebrow: {
-    color: theme.colors.secondary,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1,
-  },
-  title: {
-    color: theme.colors.textPrimary,
-    marginTop: spacing.xs,
-    ...typography.sectionHeading,
-  },
-  sportBadge: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.accent,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  sportBadgeText: {
-    color: theme.colors.primary,
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  stat: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderRadius: radius.large,
-    borderWidth: StyleSheet.hairlineWidth,
-    flex: 1,
-    gap: spacing.xs,
-    minWidth: 0,
-    padding: spacing.md,
-  },
-  statLabel: {
-    color: theme.colors.textSecondary,
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  statValue: {
-    color: theme.colors.textPrimary,
-    ...typography.caption,
-    fontWeight: '600',
-  },
-  stadiumCard: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
-  shareButton: {
-    alignSelf: 'stretch',
-  },
-  stadiumIcon: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.accent,
-    borderRadius: radius.medium,
-    height: 42,
-    justifyContent: 'center',
-    width: 42,
-  },
-  stadiumText: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  stadiumLabel: {
-    color: theme.colors.textSecondary,
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-  },
-  stadiumName: {
-    color: theme.colors.textPrimary,
-    ...typography.body,
-    fontWeight: '600',
-  },
-  about: {
-    gap: spacing.sm,
-  },
-  aboutTitle: {
-    color: theme.colors.textPrimary,
-    ...typography.sectionHeading,
-  },
-  aboutText: {
-    color: theme.colors.textSecondary,
-    ...typography.body,
-  },
-  backRow: {
-    alignSelf: 'flex-start',
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  backText: {
-    color: theme.colors.primary,
-    fontSize: 14,
-    fontWeight: '700',
-    paddingVertical: spacing.sm,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  const theme = { colors };
+  return StyleSheet.create({
+    content: {
+      flexGrow: 1,
+      paddingHorizontal: 0,
+      paddingVertical: 0,
+    },
+    navBar: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.md,
+    },
+    navTitle: {
+      color: theme.colors.secondary,
+      fontSize: 10,
+      fontWeight: '700',
+      letterSpacing: 1.2,
+    },
+    navTagline: {
+      color: theme.colors.textPrimary,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    storageNotice: {
+      paddingHorizontal: spacing.xl,
+      paddingBottom: spacing.md,
+    },
+    hero: {
+      backgroundColor: theme.colors.primary,
+      height: 244,
+      justifyContent: 'flex-end',
+      overflow: 'visible',
+    },
+    heroImage: {
+      ...absoluteFill,
+      opacity: 0.56,
+    },
+    heroFallback: {
+      ...absoluteFill,
+      backgroundColor: theme.colors.primary,
+    },
+    heroShade: {
+      ...absoluteFill,
+      backgroundColor: colors.heroImageOverlay,
+    },
+    bannerLoader: {
+      ...absoluteFill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    heroFavourite: {
+      position: 'absolute',
+      right: spacing.xl,
+      top: spacing.xl,
+      zIndex: 1,
+    },
+    heroContent: {
+      gap: spacing.xs,
+      padding: spacing.xl,
+      paddingBottom: spacing.xxl,
+    },
+    heroEyebrow: {
+      color: theme.colors.accent,
+      fontSize: 10,
+      fontWeight: '700',
+      letterSpacing: 1.2,
+    },
+    heroTeamName: {
+      color: theme.colors.textOnPrimary,
+      ...typography.largeHeading,
+    },
+    heroAlternate: {
+      color: theme.colors.textOnPrimary,
+      ...typography.caption,
+    },
+    badgeWrap: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      borderRadius: radius.large,
+      borderWidth: 1,
+      bottom: -34,
+      height: 76,
+      justifyContent: 'center',
+      position: 'absolute',
+      right: spacing.xl,
+      width: 76,
+    },
+    mainContent: {
+      gap: spacing.xl,
+      paddingBottom: spacing.giant,
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.xxl,
+    },
+    sectionHeading: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.sm,
+      justifyContent: 'space-between',
+      paddingRight: 82,
+    },
+    eyebrow: {
+      color: theme.colors.secondary,
+      fontSize: 10,
+      fontWeight: '700',
+      letterSpacing: 1,
+    },
+    title: {
+      color: theme.colors.textPrimary,
+      marginTop: spacing.xs,
+      ...typography.sectionHeading,
+    },
+    sportBadge: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.accent,
+      borderRadius: radius.pill,
+      flexDirection: 'row',
+      gap: spacing.xs,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+    },
+    sportBadgeText: {
+      color: theme.colors.primary,
+      fontSize: 9,
+      fontWeight: '700',
+      letterSpacing: 0.4,
+    },
+    statsRow: {
+      flexDirection: 'row',
+      gap: spacing.md,
+    },
+    stat: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      borderRadius: radius.large,
+      borderWidth: StyleSheet.hairlineWidth,
+      flex: 1,
+      gap: spacing.xs,
+      minWidth: 0,
+      padding: spacing.md,
+    },
+    statLabel: {
+      color: theme.colors.textSecondary,
+      fontSize: 9,
+      fontWeight: '700',
+      letterSpacing: 0.5,
+    },
+    statValue: {
+      color: theme.colors.textPrimary,
+      ...typography.caption,
+      fontWeight: '600',
+    },
+    stadiumCard: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.md,
+      padding: spacing.lg,
+    },
+    shareButton: {
+      alignSelf: 'stretch',
+    },
+    stadiumIcon: {
+      alignItems: 'center',
+      backgroundColor: theme.colors.accent,
+      borderRadius: radius.medium,
+      height: 42,
+      justifyContent: 'center',
+      width: 42,
+    },
+    stadiumText: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    stadiumLabel: {
+      color: theme.colors.textSecondary,
+      fontSize: 9,
+      fontWeight: '700',
+      letterSpacing: 0.8,
+    },
+    stadiumName: {
+      color: theme.colors.textPrimary,
+      ...typography.body,
+      fontWeight: '600',
+    },
+    about: {
+      gap: spacing.sm,
+    },
+    aboutTitle: {
+      color: theme.colors.textPrimary,
+      ...typography.sectionHeading,
+    },
+    aboutText: {
+      color: theme.colors.textSecondary,
+      ...typography.body,
+    },
+    backRow: {
+      alignSelf: 'flex-start',
+      minHeight: 44,
+      justifyContent: 'center',
+    },
+    backText: {
+      color: theme.colors.primary,
+      fontSize: 14,
+      fontWeight: '700',
+      paddingVertical: spacing.sm,
+    },
+  });
+}

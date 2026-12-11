@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { Pressable, StyleSheet } from 'react-native';
-import { radius, theme } from '../../../theme';
+import { radius } from '../../../theme';
+import { useAppTheme } from '../../../theme/useAppTheme';
 
 interface FavouriteToggleProps {
   teamName: string;
@@ -15,6 +16,7 @@ export function FavouriteToggle({
   disabled = false,
   onPress,
 }: FavouriteToggleProps) {
+  const colors = useAppTheme().colors;
   return (
     <Pressable
       accessibilityLabel={
@@ -28,7 +30,7 @@ export function FavouriteToggle({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        isFavourite && styles.selected,
+        isFavourite && { backgroundColor: colors.accent },
         disabled && styles.disabled,
         pressed && !disabled && styles.pressed,
       ]}
@@ -36,7 +38,7 @@ export function FavouriteToggle({
       <Feather
         accessible={false}
         color={
-          isFavourite ? theme.colors.favourite : theme.colors.textSecondary
+          isFavourite ? colors.favourite : colors.textSecondary
         }
         name="heart"
         size={20}
@@ -48,14 +50,11 @@ export function FavouriteToggle({
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
-    backgroundColor: theme.colors.background,
+    backgroundColor: 'transparent',
     borderRadius: radius.pill,
     height: 44,
     justifyContent: 'center',
     width: 44,
-  },
-  selected: {
-    backgroundColor: theme.colors.accent,
   },
   disabled: {
     opacity: 0.45,

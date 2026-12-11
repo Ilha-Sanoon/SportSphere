@@ -26,12 +26,17 @@ import {
 import { useGetSoccerLeaguesQuery, useGetTeamsByLeagueQuery } from '../services/sportsApi';
 import { selectLeague } from '../store/discoverySlice';
 import type { FootballTeam, SoccerLeague } from '../types';
-import { radius, spacing, theme, typography } from '../../../theme';
+import { radius, spacing, typography } from '../../../theme';
+import type { ThemeColors } from '../../../theme/colors';
+import { useAppTheme } from '../../../theme/useAppTheme';
+import { useThemeStyles } from '../../../theme/useThemeStyles';
 import { TeamBadge } from '../components/TeamBadge';
 
 const EMPTY_LEAGUES: SoccerLeague[] = [];
 
 export function DiscoverScreen() {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const userId = user ? String(user.id) : '';
@@ -182,6 +187,8 @@ function DiscoverHeader({
   onRetryLeagues,
   onSelectLeague,
 }: DiscoverHeaderProps) {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   return (
     <View style={styles.header}>
       {storageError ? (
@@ -307,6 +314,8 @@ function TeamCard({
   canToggleFavourite: boolean;
   onToggleFavourite: () => void;
 }) {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const badge = team.strBadge || team.strLogo;
 
   return (
@@ -353,181 +362,183 @@ function TeamCard({
   );
 }
 
-const styles = StyleSheet.create({
-  screenContent: {
-    flexGrow: 1,
-    paddingVertical: 0,
-  },
-  listContent: {
-    flexGrow: 1,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.xl,
-  },
-  header: {
-    gap: spacing.xl,
-    paddingBottom: spacing.lg,
-    paddingTop: spacing.lg,
-  },
-  brandRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  brandIcon: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.accent,
-    borderRadius: radius.medium,
-    height: 38,
-    justifyContent: 'center',
-    width: 38,
-  },
-  brandName: {
-    color: theme.colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  tagline: {
-    color: theme.colors.textSecondary,
-    fontSize: 11,
-  },
-  hero: {
-    backgroundColor: theme.colors.primary,
-    borderRadius: radius.extraLarge,
-    gap: spacing.sm,
-    minHeight: 176,
-    overflow: 'hidden',
-    padding: spacing.xl,
-    justifyContent: 'center',
-  },
-  heroEyebrow: {
-    color: theme.colors.accent,
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.4,
-  },
-  heroTitle: {
-    color: theme.colors.textOnPrimary,
-    maxWidth: '80%',
-    ...typography.screenTitle,
-  },
-  heroDescription: {
-    color: theme.colors.textOnPrimary,
-    maxWidth: '78%',
-    opacity: 0.86,
-    ...typography.caption,
-  },
-  heroMark: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: radius.pill,
-    height: 54,
-    justifyContent: 'center',
-    position: 'absolute',
-    right: spacing.xl,
-    top: spacing.xl,
-    width: 54,
-  },
-  sectionHeading: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  sectionTitle: {
-    color: theme.colors.textPrimary,
-    ...typography.sectionHeading,
-  },
-  sectionSubtitle: {
-    color: theme.colors.textSecondary,
-    marginTop: spacing.xs,
-    ...typography.caption,
-  },
-  viewAllButton: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.xs,
-    minHeight: 44,
-    paddingLeft: spacing.sm,
-  },
-  viewAllText: {
-    color: theme.colors.primary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  leagueChips: {
-    gap: spacing.sm,
-    paddingRight: spacing.xl,
-  },
-  leagueChip: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    justifyContent: 'center',
-    maxWidth: 210,
-    minHeight: 42,
-    paddingHorizontal: spacing.lg,
-  },
-  leagueChipSelected: {
-    backgroundColor: theme.colors.primary,
-    borderColor: theme.colors.primary,
-  },
-  leagueChipText: {
-    color: theme.colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  leagueChipTextSelected: {
-    color: theme.colors.textOnPrimary,
-  },
-  teamSectionHeading: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  teamCount: {
-    color: theme.colors.textSecondary,
-    ...typography.caption,
-  },
-  teamCard: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginBottom: spacing.md,
-    padding: spacing.md,
-  },
-  teamLink: {
-    alignItems: 'center',
-    flex: 1,
-    flexDirection: 'row',
-    gap: spacing.md,
-    minHeight: 58,
-  },
-  teamBadge: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.background,
-    borderRadius: radius.medium,
-    height: 58,
-    justifyContent: 'center',
-    width: 58,
-  },
-  teamInfo: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  teamName: {
-    color: theme.colors.textPrimary,
-    ...typography.sectionHeading,
-    fontSize: 16,
-  },
-  teamMeta: {
-    color: theme.colors.textSecondary,
-    ...typography.caption,
-  },
-  arrow: {
-    alignItems: 'center',
-    height: 40,
-    justifyContent: 'center',
-    width: 24,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    screenContent: {
+      flexGrow: 1,
+      paddingVertical: 0,
+    },
+    listContent: {
+      flexGrow: 1,
+      paddingBottom: spacing.xxl,
+      paddingHorizontal: spacing.xl,
+    },
+    header: {
+      gap: spacing.xl,
+      paddingBottom: spacing.lg,
+      paddingTop: spacing.lg,
+    },
+    brandRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    brandIcon: {
+      alignItems: 'center',
+      backgroundColor: colors.accent,
+      borderRadius: radius.medium,
+      height: 38,
+      justifyContent: 'center',
+      width: 38,
+    },
+    brandName: {
+      color: colors.textPrimary,
+      fontSize: 16,
+      fontWeight: '700',
+    },
+    tagline: {
+      color: colors.textSecondary,
+      fontSize: 11,
+    },
+    hero: {
+      backgroundColor: colors.primary,
+      borderRadius: radius.extraLarge,
+      gap: spacing.sm,
+      minHeight: 176,
+      overflow: 'hidden',
+      padding: spacing.xl,
+      justifyContent: 'center',
+    },
+    heroEyebrow: {
+      color: colors.accent,
+      fontSize: 10,
+      fontWeight: '700',
+      letterSpacing: 1.4,
+    },
+    heroTitle: {
+      color: colors.textOnPrimary,
+      maxWidth: '80%',
+      ...typography.screenTitle,
+    },
+    heroDescription: {
+      color: colors.textOnPrimary,
+      maxWidth: '78%',
+      opacity: 0.86,
+      ...typography.caption,
+    },
+    heroMark: {
+      alignItems: 'center',
+      backgroundColor: colors.heroMarkOverlay,
+      borderRadius: radius.pill,
+      height: 54,
+      justifyContent: 'center',
+      position: 'absolute',
+      right: spacing.xl,
+      top: spacing.xl,
+      width: 54,
+    },
+    sectionHeading: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+      ...typography.sectionHeading,
+    },
+    sectionSubtitle: {
+      color: colors.textSecondary,
+      marginTop: spacing.xs,
+      ...typography.caption,
+    },
+    viewAllButton: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.xs,
+      minHeight: 44,
+      paddingLeft: spacing.sm,
+    },
+    viewAllText: {
+      color: colors.primary,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    leagueChips: {
+      gap: spacing.sm,
+      paddingRight: spacing.xl,
+    },
+    leagueChip: {
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      justifyContent: 'center',
+      maxWidth: 210,
+      minHeight: 42,
+      paddingHorizontal: spacing.lg,
+    },
+    leagueChipSelected: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    leagueChipText: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      fontWeight: '600',
+    },
+    leagueChipTextSelected: {
+      color: colors.textOnPrimary,
+    },
+    teamSectionHeading: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    teamCount: {
+      color: colors.textSecondary,
+      ...typography.caption,
+    },
+    teamCard: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.md,
+      marginBottom: spacing.md,
+      padding: spacing.md,
+    },
+    teamLink: {
+      alignItems: 'center',
+      flex: 1,
+      flexDirection: 'row',
+      gap: spacing.md,
+      minHeight: 58,
+    },
+    teamBadge: {
+      alignItems: 'center',
+      backgroundColor: colors.background,
+      borderRadius: radius.medium,
+      height: 58,
+      justifyContent: 'center',
+      width: 58,
+    },
+    teamInfo: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    teamName: {
+      color: colors.textPrimary,
+      ...typography.sectionHeading,
+      fontSize: 16,
+    },
+    teamMeta: {
+      color: colors.textSecondary,
+      ...typography.caption,
+    },
+    arrow: {
+      alignItems: 'center',
+      height: 40,
+      justifyContent: 'center',
+      width: 24,
+    },
+  });
+}

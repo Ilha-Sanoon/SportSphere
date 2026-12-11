@@ -22,9 +22,13 @@ import {
   selectFavouritesHydrationStatus,
   selectFavouritesPersistenceError,
 } from '../store/favouritesSlice';
-import { radius, spacing, theme, typography } from '../../../theme';
+import { radius, spacing, typography } from '../../../theme';
+import type { ThemeColors } from '../../../theme/colors';
+import { useAppTheme } from '../../../theme/useAppTheme';
+import { useThemeStyles } from '../../../theme/useThemeStyles';
 
 export function FavouritesScreen() {
+  const styles = useThemeStyles(createStyles);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const userId = user ? String(user.id) : '';
@@ -119,6 +123,8 @@ function FavouriteTeamCard({
   team: FavouriteTeam;
   onRemove: () => void;
 }) {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   return (
     <Card style={styles.teamCard}>
       <Pressable
@@ -168,79 +174,81 @@ function FavouriteTeamCard({
   );
 }
 
-const styles = StyleSheet.create({
-  screenContent: {
-    flexGrow: 1,
-    paddingVertical: 0,
-  },
-  listContent: {
-    flexGrow: 1,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.xl,
-  },
-  header: {
-    gap: spacing.sm,
-    paddingBottom: spacing.xl,
-    paddingTop: spacing.xxl,
-  },
-  eyebrow: {
-    color: theme.colors.secondary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-  },
-  title: {
-    color: theme.colors.textPrimary,
-    ...typography.largeHeading,
-  },
-  description: {
-    color: theme.colors.textSecondary,
-    ...typography.body,
-  },
-  teamCard: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-    padding: spacing.md,
-  },
-  teamLink: {
-    alignItems: 'center',
-    flex: 1,
-    flexDirection: 'row',
-    gap: spacing.md,
-    minHeight: 64,
-  },
-  badgeFrame: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.background,
-    borderRadius: radius.medium,
-    height: 58,
-    justifyContent: 'center',
-    width: 58,
-  },
-  teamInfo: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  teamName: {
-    color: theme.colors.textPrimary,
-    ...typography.sectionHeading,
-    fontSize: 16,
-  },
-  teamMetaRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  teamMeta: {
-    color: theme.colors.textSecondary,
-    flex: 1,
-    ...typography.caption,
-  },
-  teamLeague: {
-    color: theme.colors.secondary,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    screenContent: {
+      flexGrow: 1,
+      paddingVertical: 0,
+    },
+    listContent: {
+      flexGrow: 1,
+      paddingBottom: spacing.xxl,
+      paddingHorizontal: spacing.xl,
+    },
+    header: {
+      gap: spacing.sm,
+      paddingBottom: spacing.xl,
+      paddingTop: spacing.xxl,
+    },
+    eyebrow: {
+      color: colors.secondary,
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 1.1,
+    },
+    title: {
+      color: colors.textPrimary,
+      ...typography.largeHeading,
+    },
+    description: {
+      color: colors.textSecondary,
+      ...typography.body,
+    },
+    teamCard: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.sm,
+      marginBottom: spacing.md,
+      padding: spacing.md,
+    },
+    teamLink: {
+      alignItems: 'center',
+      flex: 1,
+      flexDirection: 'row',
+      gap: spacing.md,
+      minHeight: 64,
+    },
+    badgeFrame: {
+      alignItems: 'center',
+      backgroundColor: colors.background,
+      borderRadius: radius.medium,
+      height: 58,
+      justifyContent: 'center',
+      width: 58,
+    },
+    teamInfo: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    teamName: {
+      color: colors.textPrimary,
+      ...typography.sectionHeading,
+      fontSize: 16,
+    },
+    teamMetaRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.xs,
+    },
+    teamMeta: {
+      color: colors.textSecondary,
+      flex: 1,
+      ...typography.caption,
+    },
+    teamLeague: {
+      color: colors.secondary,
+      fontSize: 11,
+      fontWeight: '600',
+    },
+  });
+}

@@ -7,10 +7,11 @@ import {
   resetFavourites,
 } from '../../features/favourites/store/favouritesSlice';
 import { getSafeReturnTeamId } from '../../features/sharing/teamSharing';
-import { theme } from '../../theme';
+import { useAppTheme } from '../../theme/useAppTheme';
 
 export default function AuthenticatedLayout() {
   const dispatch = useAppDispatch();
+  const theme = useAppTheme();
   const { status, user } = useAppSelector((state) => state.auth);
   const { teamId: routeTeamId } = useGlobalSearchParams<{
     teamId?: string | string[];

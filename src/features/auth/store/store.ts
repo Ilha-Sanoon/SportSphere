@@ -7,11 +7,21 @@ import {
   loadFavourites,
   saveFavourites,
 } from '../../favourites/services/favouritesStorage';
+import themeReducer from '../../theme/store/themeSlice';
+import { createThemeListenerMiddleware } from '../../theme/store/themeListener';
+import {
+  loadThemeMode,
+  saveThemeMode,
+} from '../../theme/services/themeStorage';
 import authReducer from './authSlice';
 
 const favouritesListenerMiddleware = createFavouritesListenerMiddleware({
   load: loadFavourites,
   save: saveFavourites,
+});
+const themeListenerMiddleware = createThemeListenerMiddleware({
+  load: loadThemeMode,
+  save: saveThemeMode,
 });
 
 export const store = configureStore({
@@ -19,12 +29,14 @@ export const store = configureStore({
     auth: authReducer,
     discovery: discoveryReducer,
     favourites: favouritesReducer,
+    theme: themeReducer,
     [sportsApi.reducerPath]: sportsApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
       sportsApi.middleware,
       favouritesListenerMiddleware.middleware,
+      themeListenerMiddleware.middleware,
     ),
 });
 

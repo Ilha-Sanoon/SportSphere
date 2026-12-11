@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { spacing, theme } from '../theme';
+import { spacing } from '../theme';
+import { useAppTheme } from '../theme/useAppTheme';
 
 export interface ScreenProps {
   children: ReactNode;
@@ -30,6 +31,7 @@ export function Screen({
   refreshControl,
   style,
 }: ScreenProps) {
+  const colors = useAppTheme().colors;
   const { width } = useWindowDimensions();
   const responsivePadding =
     horizontalPadding ??
@@ -62,7 +64,10 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView edges={['top', 'right', 'bottom', 'left']} style={[styles.screen, style]}>
+    <SafeAreaView
+      edges={['top', 'right', 'bottom', 'left']}
+      style={[styles.screen, { backgroundColor: colors.background }, style]}
+    >
       {keyboardAvoiding ? (
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -79,7 +84,6 @@ export function Screen({
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: theme.colors.background,
     flex: 1,
   },
   flex: {
