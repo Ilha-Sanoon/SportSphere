@@ -1,10 +1,14 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, useGlobalSearchParams } from 'expo-router';
 import { LoadingState, Screen } from '../../components';
 import { useAppSelector } from '../../features/auth/store/hooks';
+import { getPostLoginDestination } from '../../features/sharing/teamSharing';
 import { theme } from '../../theme';
 
 export default function AuthLayout() {
   const { status, user } = useAppSelector((state) => state.auth);
+  const { returnTeamId } = useGlobalSearchParams<{
+    returnTeamId?: string | string[];
+  }>();
 
   if (status === 'checking') {
     return (
@@ -15,7 +19,7 @@ export default function AuthLayout() {
   }
 
   if (user) {
-    return <Redirect href="/(app)/(tabs)" />;
+    return <Redirect href={getPostLoginDestination(returnTeamId)} />;
   }
 
   return (

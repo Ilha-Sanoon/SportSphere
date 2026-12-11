@@ -12,3 +12,5 @@ files and authenticated navigation layouts live in `src/app`; feature screens
 are rendered by those routes. Football discovery screens, TheSportsDB API
 services, and league-selection state live in `src/features/discovery`.
 Account-scoped persistent saved teams live in `src/features/favourites`.
+Team share messages and validated deep-link destinations live in
+`src/features/sharing`; Expo Router handles incoming custom-scheme URLs.
