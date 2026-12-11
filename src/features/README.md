@@ -7,4 +7,7 @@ types, and feature-specific components together under `src/features/<feature>`
 
 Feature folders are added when they contain real work rather than empty
 placeholders. Authentication keeps its screens, validation, API client, secure
-storage, navigation, and Redux state together under `src/features/auth`.
+storage, and Redux state together under `src/features/auth`. Expo Router route
+files and authenticated navigation layouts live in `src/app`; feature screens
+are rendered by those routes. Football discovery screens, TheSportsDB API
+services, and league-selection state live in `src/features/discovery`.

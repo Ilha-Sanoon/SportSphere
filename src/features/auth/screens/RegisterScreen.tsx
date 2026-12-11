@@ -1,20 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Feather } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { useState } from 'react';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Input } from '../../../components';
 import { spacing, theme, typography } from '../../../theme';
 import { authApi, AuthApiError } from '../services/authApi';
-import type { AuthStackParamList } from '../navigation/types';
 import { registrationSchema } from '../validation';
 import type { RegistrationFormValues } from '../validation';
 import { AuthLayout, InlineMessage } from './AuthLayout';
 
-type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
-
-export function RegisterScreen({ navigation }: Props) {
+export function RegisterScreen() {
   const [requestError, setRequestError] = useState<string | null>(null);
   const {
     control,
@@ -44,7 +41,10 @@ export function RegisterScreen({ navigation }: Props) {
 
     try {
       await authApi.register(details);
-      navigation.replace('Login', { registrationSuccess: true });
+      router.replace({
+        pathname: '/(auth)/login',
+        params: { registrationSuccess: 'true' },
+      });
     } catch (error) {
       setRequestError(
         error instanceof AuthApiError
@@ -201,7 +201,7 @@ export function RegisterScreen({ navigation }: Props) {
         <Text style={styles.promptText}>Already have an account?</Text>
         <Pressable
           accessibilityRole="button"
-          onPress={() => navigation.navigate('Login')}
+          onPress={() => router.push('/(auth)/login')}
           style={styles.linkButton}
         >
           <Feather

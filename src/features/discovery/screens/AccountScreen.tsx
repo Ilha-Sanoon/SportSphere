@@ -1,34 +1,35 @@
 import { Feather } from '@expo/vector-icons';
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Button, Card } from '../../../components';
+import { Button, Card, Screen } from '../../../components';
+import { InlineMessage } from '../../auth/screens/AuthLayout';
+import { logoutUser } from '../../auth/store/authSlice';
+import { useAppDispatch, useAppSelector } from '../../auth/store/hooks';
 import { radius, spacing, theme, typography } from '../../../theme';
-import { logoutUser } from '../store/authSlice';
-import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { AuthLayout, InlineMessage } from './AuthLayout';
 
-export function HomeScreen() {
+export function AccountScreen() {
   const dispatch = useAppDispatch();
   const { user, status, error } = useAppSelector((state) => state.auth);
-  const [logoutRequested, setLogoutRequested] = useState(false);
-
-  async function handleLogout() {
-    setLogoutRequested(true);
-    await dispatch(logoutUser());
-    setLogoutRequested(false);
-  }
 
   if (!user) {
     return null;
   }
 
   return (
-    <AuthLayout
-      description="Your account is ready. Sports discovery arrives in the next phase."
-      eyebrow="You're signed in"
-      title={`Welcome, ${user.firstName}`}
+    <Screen
+      contentContainerStyle={styles.content}
+      keyboardAvoiding={false}
+      scrollable
     >
+      <View style={styles.header}>
+        <Text style={styles.eyebrow}>YOUR SPORTSPHERE</Text>
+        <Text style={styles.title}>Account</Text>
+        <Text style={styles.description}>
+          Your profile and secure sign-in details.
+        </Text>
+      </View>
+
       {error ? <InlineMessage message={error} tone="error" /> : null}
+
       <Card style={styles.profileCard}>
         <View style={styles.profileIcon}>
           <Feather
@@ -50,30 +51,44 @@ export function HomeScreen() {
           <Text style={styles.sessionText}>ACTIVE</Text>
         </View>
       </Card>
-      <View style={styles.nextStep}>
-        <Feather
-          accessible={false}
-          color={theme.colors.secondary}
-          name="compass"
-          size={19}
-        />
-        <Text style={styles.nextStepText}>
-          You&apos;re all set. Discover, follow and share are coming soon.
-        </Text>
-      </View>
+
       <Button
         iconName="log-out"
         label="Sign out"
-        loading={logoutRequested || status === 'signingOut'}
-        onPress={handleLogout}
+        loading={status === 'signingOut'}
+        onPress={() => {
+          void dispatch(logoutUser());
+        }}
         style={styles.logoutButton}
         variant="outline"
       />
-    </AuthLayout>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  content: {
+    alignItems: 'stretch',
+    gap: spacing.xl,
+    paddingTop: spacing.xxl,
+  },
+  header: {
+    gap: spacing.sm,
+  },
+  eyebrow: {
+    color: theme.colors.secondary,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.1,
+  },
+  title: {
+    color: theme.colors.textPrimary,
+    ...typography.largeHeading,
+  },
+  description: {
+    color: theme.colors.textSecondary,
+    ...typography.body,
+  },
   profileCard: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -127,16 +142,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
-  },
-  nextStep: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  nextStepText: {
-    color: theme.colors.textSecondary,
-    flex: 1,
-    ...typography.caption,
   },
   logoutButton: {
     alignSelf: 'stretch',
