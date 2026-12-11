@@ -12,9 +12,14 @@ import { useAppDispatch, useAppSelector } from '../../auth/store/hooks';
 import { useGetSoccerLeaguesQuery } from '../services/sportsApi';
 import { selectLeague } from '../store/discoverySlice';
 import type { SoccerLeague } from '../types';
-import { radius, spacing, theme, typography } from '../../../theme';
+import { radius, spacing, typography } from '../../../theme';
+import type { ThemeColors } from '../../../theme/colors';
+import { useAppTheme } from '../../../theme/useAppTheme';
+import { useThemeStyles } from '../../../theme/useThemeStyles';
 
 export function LeaguesScreen() {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const dispatch = useAppDispatch();
   const selectedLeague = useAppSelector(
     (state) => state.discovery.selectedLeague,
@@ -97,6 +102,8 @@ function LeagueCard({
   isSelected: boolean;
   onPress: () => void;
 }) {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   return (
     <Card
       accessibilityLabel={`Discover teams in ${league.strLeague}`}
@@ -135,73 +142,75 @@ function LeagueCard({
   );
 }
 
-const styles = StyleSheet.create({
-  screenContent: {
-    flexGrow: 1,
-    paddingVertical: 0,
-  },
-  listContent: {
-    flexGrow: 1,
-    paddingBottom: spacing.xxl,
-    paddingHorizontal: spacing.xl,
-  },
-  header: {
-    gap: spacing.sm,
-    paddingBottom: spacing.xl,
-    paddingTop: spacing.xxl,
-  },
-  eyebrow: {
-    color: theme.colors.secondary,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.1,
-  },
-  title: {
-    color: theme.colors.textPrimary,
-    ...typography.largeHeading,
-  },
-  description: {
-    color: theme.colors.textSecondary,
-    ...typography.body,
-  },
-  leagueCard: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginBottom: spacing.md,
-    padding: spacing.md,
-  },
-  leagueIcon: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.accent,
-    borderRadius: radius.medium,
-    height: 46,
-    justifyContent: 'center',
-    width: 46,
-  },
-  leagueDetails: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  leagueName: {
-    color: theme.colors.textPrimary,
-    ...typography.sectionHeading,
-    fontSize: 15,
-  },
-  leagueMeta: {
-    color: theme.colors.textSecondary,
-    ...typography.caption,
-  },
-  selectedBadge: {
-    backgroundColor: theme.colors.accent,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  selectedText: {
-    color: theme.colors.primary,
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    screenContent: {
+      flexGrow: 1,
+      paddingVertical: 0,
+    },
+    listContent: {
+      flexGrow: 1,
+      paddingBottom: spacing.xxl,
+      paddingHorizontal: spacing.xl,
+    },
+    header: {
+      gap: spacing.sm,
+      paddingBottom: spacing.xl,
+      paddingTop: spacing.xxl,
+    },
+    eyebrow: {
+      color: colors.secondary,
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 1.1,
+    },
+    title: {
+      color: colors.textPrimary,
+      ...typography.largeHeading,
+    },
+    description: {
+      color: colors.textSecondary,
+      ...typography.body,
+    },
+    leagueCard: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.md,
+      marginBottom: spacing.md,
+      padding: spacing.md,
+    },
+    leagueIcon: {
+      alignItems: 'center',
+      backgroundColor: colors.accent,
+      borderRadius: radius.medium,
+      height: 46,
+      justifyContent: 'center',
+      width: 46,
+    },
+    leagueDetails: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    leagueName: {
+      color: colors.textPrimary,
+      ...typography.sectionHeading,
+      fontSize: 15,
+    },
+    leagueMeta: {
+      color: colors.textSecondary,
+      ...typography.caption,
+    },
+    selectedBadge: {
+      backgroundColor: colors.accent,
+      borderRadius: radius.pill,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+    },
+    selectedText: {
+      color: colors.primary,
+      fontSize: 9,
+      fontWeight: '700',
+      letterSpacing: 0.4,
+    },
+  });
+}

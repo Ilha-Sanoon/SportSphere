@@ -5,13 +5,18 @@ import { Controller, useForm } from 'react-hook-form';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Input } from '../../../components';
-import { spacing, theme, typography } from '../../../theme';
+import { spacing, typography } from '../../../theme';
+import type { ThemeColors } from '../../../theme/colors';
+import { useAppTheme } from '../../../theme/useAppTheme';
+import { useThemeStyles } from '../../../theme/useThemeStyles';
 import { authApi, AuthApiError } from '../services/authApi';
 import { registrationSchema } from '../validation';
 import type { RegistrationFormValues } from '../validation';
 import { AuthLayout, InlineMessage } from './AuthLayout';
 
 export function RegisterScreen() {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const [requestError, setRequestError] = useState<string | null>(null);
   const {
     control,
@@ -217,35 +222,37 @@ export function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  formCard: {
-    gap: spacing.lg,
-  },
-  submitButton: {
-    alignSelf: 'stretch',
-    marginTop: spacing.xs,
-  },
-  loginPrompt: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-    justifyContent: 'center',
-  },
-  promptText: {
-    color: theme.colors.textSecondary,
-    ...typography.caption,
-  },
-  linkButton: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.xs,
-    minHeight: 44,
-    paddingHorizontal: spacing.xs,
-  },
-  linkText: {
-    color: theme.colors.primary,
-    ...typography.caption,
-    fontWeight: '700',
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    formCard: {
+      gap: spacing.lg,
+    },
+    submitButton: {
+      alignSelf: 'stretch',
+      marginTop: spacing.xs,
+    },
+    loginPrompt: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs,
+      justifyContent: 'center',
+    },
+    promptText: {
+      color: colors.textSecondary,
+      ...typography.caption,
+    },
+    linkButton: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.xs,
+      minHeight: 44,
+      paddingHorizontal: spacing.xs,
+    },
+    linkText: {
+      color: colors.primary,
+      ...typography.caption,
+      fontWeight: '700',
+    },
+  });
+}

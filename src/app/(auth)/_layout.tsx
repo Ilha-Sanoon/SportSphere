@@ -2,9 +2,10 @@ import { Redirect, Stack, useGlobalSearchParams } from 'expo-router';
 import { LoadingState, Screen } from '../../components';
 import { useAppSelector } from '../../features/auth/store/hooks';
 import { getPostLoginDestination } from '../../features/sharing/teamSharing';
-import { theme } from '../../theme';
+import { useAppTheme } from '../../theme/useAppTheme';
 
 export default function AuthLayout() {
+  const theme = useAppTheme();
   const { status, user } = useAppSelector((state) => state.auth);
   const { returnTeamId } = useGlobalSearchParams<{
     returnTeamId?: string | string[];

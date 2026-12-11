@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { radius, spacing, theme, typography } from '../../../theme';
+import { radius, spacing, typography } from '../../../theme';
+import { useAppTheme } from '../../../theme/useAppTheme';
 
 interface FavouritesStorageNoticeProps {
   message: string;
@@ -13,22 +14,29 @@ export function FavouritesStorageNotice({
   actionLabel,
   onAction,
 }: FavouritesStorageNoticeProps) {
+  const colors = useAppTheme().colors;
   return (
-    <View accessibilityLiveRegion="polite" style={styles.container}>
+    <View
+      accessibilityLiveRegion="polite"
+      style={[
+        styles.container,
+        { backgroundColor: colors.surface, borderColor: colors.error },
+      ]}
+    >
       <Feather
         accessible={false}
-        color={theme.colors.error}
+        color={colors.error}
         name="alert-circle"
         size={18}
       />
-      <Text style={styles.message}>{message}</Text>
+      <Text style={[styles.message, { color: colors.textPrimary }]}>{message}</Text>
       <Pressable
         accessibilityLabel={actionLabel}
         accessibilityRole="button"
         onPress={onAction}
         style={styles.action}
       >
-        <Text style={styles.actionText}>{actionLabel}</Text>
+        <Text style={[styles.actionText, { color: colors.error }]}>{actionLabel}</Text>
       </Pressable>
     </View>
   );
@@ -37,8 +45,6 @@ export function FavouritesStorageNotice({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.error,
     borderRadius: radius.medium,
     borderWidth: 1,
     flexDirection: 'row',
@@ -46,7 +52,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   message: {
-    color: theme.colors.textPrimary,
     flex: 1,
     ...typography.caption,
   },
@@ -57,7 +62,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   actionText: {
-    color: theme.colors.error,
     fontSize: 12,
     fontWeight: '700',
   },

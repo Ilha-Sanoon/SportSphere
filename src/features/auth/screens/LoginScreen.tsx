@@ -4,7 +4,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, Input } from '../../../components';
-import { radius, spacing, theme, typography } from '../../../theme';
+import { radius, spacing, typography } from '../../../theme';
+import type { ThemeColors } from '../../../theme/colors';
+import { useAppTheme } from '../../../theme/useAppTheme';
+import { useThemeStyles } from '../../../theme/useThemeStyles';
 import { AuthLayout, InlineMessage } from './AuthLayout';
 import { loginUser } from '../store/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
@@ -12,6 +15,8 @@ import { loginSchema } from '../validation';
 import type { LoginFormValues } from '../validation';
 
 export function LoginScreen() {
+  const theme = useAppTheme();
+  const styles = useThemeStyles(createStyles);
   const { registrationSuccess } =
     useLocalSearchParams<'/(auth)/login'>();
   const dispatch = useAppDispatch();
@@ -136,66 +141,68 @@ export function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  formCard: {
-    gap: spacing.lg,
-  },
-  submitButton: {
-    alignSelf: 'stretch',
-    marginTop: spacing.xs,
-  },
-  demoCard: {
-    gap: spacing.sm,
-    padding: spacing.lg,
-  },
-  demoHeading: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: spacing.xs,
-  },
-  demoIcon: {
-    alignItems: 'center',
-    backgroundColor: theme.colors.accent,
-    borderRadius: radius.small,
-    height: 32,
-    justifyContent: 'center',
-    width: 32,
-  },
-  demoTitle: {
-    color: theme.colors.textPrimary,
-    ...typography.sectionHeading,
-    fontSize: 16,
-  },
-  demoText: {
-    color: theme.colors.textSecondary,
-    ...typography.caption,
-  },
-  demoValue: {
-    color: theme.colors.textPrimary,
-    fontWeight: '700',
-  },
-  registerPrompt: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-    justifyContent: 'center',
-  },
-  promptText: {
-    color: theme.colors.textSecondary,
-    ...typography.caption,
-  },
-  linkButton: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: spacing.xs,
-    minHeight: 44,
-    paddingHorizontal: spacing.xs,
-  },
-  linkText: {
-    color: theme.colors.primary,
-    ...typography.caption,
-    fontWeight: '700',
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    formCard: {
+      gap: spacing.lg,
+    },
+    submitButton: {
+      alignSelf: 'stretch',
+      marginTop: spacing.xs,
+    },
+    demoCard: {
+      gap: spacing.sm,
+      padding: spacing.lg,
+    },
+    demoHeading: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.sm,
+      marginBottom: spacing.xs,
+    },
+    demoIcon: {
+      alignItems: 'center',
+      backgroundColor: colors.accent,
+      borderRadius: radius.small,
+      height: 32,
+      justifyContent: 'center',
+      width: 32,
+    },
+    demoTitle: {
+      color: colors.textPrimary,
+      ...typography.sectionHeading,
+      fontSize: 16,
+    },
+    demoText: {
+      color: colors.textSecondary,
+      ...typography.caption,
+    },
+    demoValue: {
+      color: colors.textPrimary,
+      fontWeight: '700',
+    },
+    registerPrompt: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs,
+      justifyContent: 'center',
+    },
+    promptText: {
+      color: colors.textSecondary,
+      ...typography.caption,
+    },
+    linkButton: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: spacing.xs,
+      minHeight: 44,
+      paddingHorizontal: spacing.xs,
+    },
+    linkText: {
+      color: colors.primary,
+      ...typography.caption,
+      fontWeight: '700',
+    },
+  });
+}

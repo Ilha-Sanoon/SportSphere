@@ -1,8 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { theme } from '../../../theme';
+import { useAppTheme } from '../../../theme/useAppTheme';
 
 export default function TabLayout() {
+  const theme = useAppTheme();
   return (
     <Tabs
       screenOptions={{

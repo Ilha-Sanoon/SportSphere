@@ -1,15 +1,17 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { spacing, theme, typography } from '../theme';
+import { spacing, typography } from '../theme';
+import { useAppTheme } from '../theme/useAppTheme';
 
 export interface LoadingStateProps {
   message?: string;
 }
 
 export function LoadingState({ message = 'Loading...' }: LoadingStateProps) {
+  const colors = useAppTheme().colors;
   return (
     <View accessibilityLiveRegion="polite" style={styles.container}>
-      <ActivityIndicator color={theme.colors.primary} size="large" />
-      <Text style={styles.message}>{message}</Text>
+      <ActivityIndicator color={colors.primary} size="large" />
+      <Text style={[styles.message, { color: colors.textSecondary }]}>{message}</Text>
     </View>
   );
 }
@@ -23,7 +25,6 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   message: {
-    color: theme.colors.textSecondary,
     textAlign: 'center',
     ...typography.body,
   },

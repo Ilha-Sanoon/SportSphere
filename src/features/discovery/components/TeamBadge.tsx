@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import { useState } from 'react';
-import { theme } from '../../../theme';
+import { useAppTheme } from '../../../theme/useAppTheme';
 
 interface TeamBadgeProps {
   teamName: string;
@@ -10,6 +10,7 @@ interface TeamBadgeProps {
 }
 
 export function TeamBadge({ teamName, uri, size }: TeamBadgeProps) {
+  const colors = useAppTheme().colors;
   const [imageState, setImageState] = useState({
     uri,
     failed: false,
@@ -24,7 +25,7 @@ export function TeamBadge({ teamName, uri, size }: TeamBadgeProps) {
     return (
       <Feather
         accessible={false}
-        color={theme.colors.secondary}
+        color={colors.secondary}
         name="shield"
         size={Math.min(size * 0.68, 42)}
       />
@@ -54,7 +55,7 @@ export function TeamBadge({ teamName, uri, size }: TeamBadgeProps) {
       {currentState.loading ? (
         <ActivityIndicator
           accessible={false}
-          color={theme.colors.primary}
+          color={colors.primary}
           size="small"
           style={styles.loader}
         />

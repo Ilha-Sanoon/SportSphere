@@ -2,37 +2,11 @@ import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import type { PressableProps, StyleProp, TextStyle, ViewStyle } from 'react-native';
-import { radius, spacing, theme, typography } from '../theme';
+import { radius, spacing, typography } from '../theme';
+import { useAppTheme } from '../theme/useAppTheme';
 
 type FeatherName = ComponentProps<typeof Feather>['name'];
 export type ButtonVariant = 'primary' | 'secondary' | 'outline';
-
-const variantStyles: Record<
-  ButtonVariant,
-  { container: ViewStyle; textColor: string }
-> = {
-  primary: {
-    container: {
-      backgroundColor: theme.colors.primary,
-      borderColor: theme.colors.primary,
-    },
-    textColor: theme.colors.textOnPrimary,
-  },
-  secondary: {
-    container: {
-      backgroundColor: theme.colors.secondary,
-      borderColor: theme.colors.secondary,
-    },
-    textColor: theme.colors.surface,
-  },
-  outline: {
-    container: {
-      backgroundColor: 'transparent',
-      borderColor: theme.colors.primary,
-    },
-    textColor: theme.colors.primary,
-  },
-};
 
 export interface ButtonProps {
   label: string;
@@ -57,9 +31,35 @@ export function Button({
   style,
   textStyle,
 }: ButtonProps) {
+  const colors = useAppTheme().colors;
   const isDisabled = disabled || loading;
-  const buttonColors = variantStyles[variant];
-  const contentColor = isDisabled ? theme.colors.disabledText : buttonColors.textColor;
+  const buttonColors: Record<
+    ButtonVariant,
+    { container: ViewStyle; textColor: string }
+  > = {
+    primary: {
+      container: {
+        backgroundColor: colors.primary,
+        borderColor: colors.primary,
+      },
+      textColor: colors.textOnPrimary,
+    },
+    secondary: {
+      container: {
+        backgroundColor: colors.secondary,
+        borderColor: colors.secondary,
+      },
+      textColor: colors.surface,
+    },
+    outline: {
+      container: {
+        backgroundColor: 'transparent',
+        borderColor: colors.primary,
+      },
+      textColor: colors.primary,
+    },
+  };
+  const contentColor = isDisabled ? colors.disabledText : buttonColors[variant].textColor;
 
   return (
     <Pressable
@@ -70,8 +70,11 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        buttonColors.container,
-        isDisabled && styles.disabled,
+        buttonColors[variant].container,
+        isDisabled && {
+          backgroundColor: colors.disabledBackground,
+          borderColor: colors.border,
+        },
         pressed && !isDisabled && styles.pressed,
         style,
       ]}
@@ -112,10 +115,6 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.buttonLabel,
-  },
-  disabled: {
-    backgroundColor: theme.colors.disabledBackground,
-    borderColor: theme.colors.border,
   },
   pressed: {
     opacity: 0.82,

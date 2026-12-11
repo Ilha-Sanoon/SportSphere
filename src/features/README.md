@@ -14,3 +14,6 @@ services, and league-selection state live in `src/features/discovery`.
 Account-scoped persistent saved teams live in `src/features/favourites`.
 Team share messages and validated deep-link destinations live in
 `src/features/sharing`; Expo Router handles incoming custom-scheme URLs.
+The device-wide appearance preference, Redux state, and AsyncStorage
+persistence live in `src/features/theme`; shared palettes and dynamic style
+hooks remain in `src/theme`.

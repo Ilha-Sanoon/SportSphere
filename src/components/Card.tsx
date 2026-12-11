@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { PressableProps, StyleProp, ViewStyle } from 'react-native';
-import { radius, shadows, spacing, theme } from '../theme';
+import { radius, shadows, spacing } from '../theme';
+import { useAppTheme } from '../theme/useAppTheme';
 
 export interface CardProps {
   children: ReactNode;
@@ -11,7 +12,12 @@ export interface CardProps {
 }
 
 export function Card({ children, onPress, accessibilityLabel, style }: CardProps) {
-  const cardStyle = [styles.card, style];
+  const colors = useAppTheme().colors;
+  const cardStyle = [
+    styles.card,
+    { backgroundColor: colors.surface, borderColor: colors.border },
+    style,
+  ];
 
   if (onPress) {
     return (
@@ -31,8 +37,6 @@ export function Card({ children, onPress, accessibilityLabel, style }: CardProps
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.border,
     borderRadius: radius.large,
     borderWidth: StyleSheet.hairlineWidth,
     padding: spacing.xl,

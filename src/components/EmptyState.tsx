@@ -2,7 +2,8 @@ import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from './Button';
-import { spacing, theme, typography } from '../theme';
+import { spacing, typography } from '../theme';
+import { useAppTheme } from '../theme/useAppTheme';
 
 type FeatherName = ComponentProps<typeof Feather>['name'];
 
@@ -21,16 +22,17 @@ export function EmptyState({
   actionLabel,
   onAction,
 }: EmptyStateProps) {
+  const colors = useAppTheme().colors;
   return (
     <View style={styles.container}>
       <Feather
         accessible={false}
-        color={theme.colors.secondary}
+        color={colors.secondary}
         name={iconName}
         size={28}
       />
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Text style={[styles.description, { color: colors.textSecondary }]}>{description}</Text>
       {actionLabel && onAction ? (
         <Button label={actionLabel} onPress={onAction} variant="outline" />
       ) : null}
@@ -46,12 +48,10 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   title: {
-    color: theme.colors.textPrimary,
     textAlign: 'center',
     ...typography.sectionHeading,
   },
   description: {
-    color: theme.colors.textSecondary,
     textAlign: 'center',
     ...typography.body,
   },
