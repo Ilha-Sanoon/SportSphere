@@ -11,3 +11,4 @@ storage, and Redux state together under `src/features/auth`. Expo Router route
 files and authenticated navigation layouts live in `src/app`; feature screens
 are rendered by those routes. Football discovery screens, TheSportsDB API
 services, and league-selection state live in `src/features/discovery`.
+Account-scoped persistent saved teams live in `src/features/favourites`.

@@ -12,6 +12,17 @@ import {
 } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components';
 import { useAppDispatch, useAppSelector } from '../../auth/store/hooks';
+import { FavouriteToggle } from '../../favourites/components/FavouriteToggle';
+import { FavouritesStorageNotice } from '../../favourites/components/FavouritesStorageNotice';
+import {
+  hydrateFavouritesRequested,
+  retryFavouritePersistence,
+  selectFavouriteIds,
+  selectFavouritesHydrationError,
+  selectFavouritesHydrationStatus,
+  selectFavouritesPersistenceError,
+  toggleFavourite,
+} from '../../favourites/store/favouritesSlice';
 import { useGetSoccerLeaguesQuery, useGetTeamsByLeagueQuery } from '../services/sportsApi';
 import { selectLeague } from '../store/discoverySlice';
 import type { FootballTeam, SoccerLeague } from '../types';
@@ -22,6 +33,18 @@ const EMPTY_LEAGUES: SoccerLeague[] = [];
 
 export function DiscoverScreen() {
   const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.auth.user);
+  const userId = user ? String(user.id) : '';
+  const favouriteIds = useAppSelector(selectFavouriteIds);
+  const favouritesHydrationStatus = useAppSelector(
+    selectFavouritesHydrationStatus,
+  );
+  const favouritesHydrationError = useAppSelector(
+    selectFavouritesHydrationError,
+  );
+  const favouritesPersistenceError = useAppSelector(
+    selectFavouritesPersistenceError,
+  );
   const selectedLeague = useAppSelector(
     (state) => state.discovery.selectedLeague,
   );
@@ -29,6 +52,16 @@ export function DiscoverScreen() {
   const teamsQuery = useGetTeamsByLeagueQuery(selectedLeague);
   const leagues = leaguesQuery.data?.leagues ?? EMPTY_LEAGUES;
   const teams = teamsQuery.data?.teams ?? [];
+  const storageError =
+    favouritesHydrationError || favouritesPersistenceError;
+
+  function retryStorage() {
+    if (favouritesHydrationError && userId) {
+      dispatch(hydrateFavouritesRequested(userId));
+    } else {
+      dispatch(retryFavouritePersistence());
+    }
+  }
 
   useEffect(() => {
     if (
@@ -74,6 +107,11 @@ export function DiscoverScreen() {
             selectedLeague={selectedLeague}
             teamCount={teams.length}
             teamsLoading={teamsQuery.isFetching}
+            storageError={storageError}
+            storageActionLabel={
+              favouritesHydrationError ? 'Retry loading' : 'Retry save'
+            }
+            onRetryStorage={retryStorage}
             onRetryLeagues={() => {
               void leaguesQuery.refetch();
             }}
@@ -96,7 +134,23 @@ export function DiscoverScreen() {
             tintColor={theme.colors.primary}
           />
         }
-        renderItem={({ item }) => <TeamCard team={item} />}
+        renderItem={({ item }) => (
+          <TeamCard
+            canToggleFavourite={
+              favouritesHydrationStatus === 'ready' && Boolean(userId)
+            }
+            isFavourite={favouriteIds.has(item.idTeam)}
+            onToggleFavourite={() => {
+              dispatch(
+                toggleFavourite({
+                  userId,
+                  team: item,
+                }),
+              );
+            }}
+            team={item}
+          />
+        )}
         showsVerticalScrollIndicator={false}
       />
     </Screen>
@@ -109,6 +163,9 @@ interface DiscoverHeaderProps {
   selectedLeague: string;
   teamCount: number;
   teamsLoading: boolean;
+  storageError: string | null;
+  storageActionLabel: string;
+  onRetryStorage: () => void;
   onRetryLeagues: () => void;
   onSelectLeague: (leagueName: string) => void;
 }
@@ -119,11 +176,21 @@ function DiscoverHeader({
   selectedLeague,
   teamCount,
   teamsLoading,
+  storageError,
+  storageActionLabel,
+  onRetryStorage,
   onRetryLeagues,
   onSelectLeague,
 }: DiscoverHeaderProps) {
   return (
     <View style={styles.header}>
+      {storageError ? (
+        <FavouritesStorageNotice
+          actionLabel={storageActionLabel}
+          message={storageError}
+          onAction={onRetryStorage}
+        />
+      ) : null}
       <View style={styles.brandRow}>
         <View style={styles.brandIcon}>
           <Feather
@@ -229,40 +296,59 @@ function DiscoverHeader({
   );
 }
 
-function TeamCard({ team }: { team: FootballTeam }) {
+function TeamCard({
+  team,
+  isFavourite,
+  canToggleFavourite,
+  onToggleFavourite,
+}: {
+  team: FootballTeam;
+  isFavourite: boolean;
+  canToggleFavourite: boolean;
+  onToggleFavourite: () => void;
+}) {
   const badge = team.strBadge || team.strLogo;
 
   return (
-    <Card
-      accessibilityLabel={`View ${team.strTeam} details`}
-      onPress={() =>
-        router.push({
-          pathname: '/(app)/team/[teamId]',
-          params: { teamId: team.idTeam },
-        })
-      }
-      style={styles.teamCard}
-    >
-      <View style={styles.teamBadge}>
-        <TeamBadge size={42} teamName={team.strTeam} uri={badge} />
-      </View>
-      <View style={styles.teamInfo}>
-        <Text numberOfLines={1} style={styles.teamName}>
-          {team.strTeam}
-        </Text>
-        <Text numberOfLines={1} style={styles.teamMeta}>
-          {[team.strCountry, team.intFormedYear].filter(Boolean).join(' · ') ||
-            team.strLeague}
-        </Text>
-      </View>
-      <View style={styles.arrow}>
-        <Feather
-          accessible={false}
-          color={theme.colors.secondary}
-          name="chevron-right"
-          size={19}
-        />
-      </View>
+    <Card style={styles.teamCard}>
+      <Pressable
+        accessibilityLabel={`View ${team.strTeam} details`}
+        accessibilityRole="button"
+        onPress={() =>
+          router.push({
+            pathname: '/(app)/team/[teamId]',
+            params: { teamId: team.idTeam },
+          })
+        }
+        style={styles.teamLink}
+      >
+        <View style={styles.teamBadge}>
+          <TeamBadge size={42} teamName={team.strTeam} uri={badge} />
+        </View>
+        <View style={styles.teamInfo}>
+          <Text numberOfLines={1} style={styles.teamName}>
+            {team.strTeam}
+          </Text>
+          <Text numberOfLines={1} style={styles.teamMeta}>
+            {[team.strCountry, team.intFormedYear].filter(Boolean).join(' · ') ||
+              team.strLeague}
+          </Text>
+        </View>
+        <View style={styles.arrow}>
+          <Feather
+            accessible={false}
+            color={theme.colors.secondary}
+            name="chevron-right"
+            size={19}
+          />
+        </View>
+      </Pressable>
+      <FavouriteToggle
+        disabled={!canToggleFavourite}
+        isFavourite={isFavourite}
+        onPress={onToggleFavourite}
+        teamName={team.strTeam}
+      />
     </Card>
   );
 }
@@ -409,6 +495,13 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginBottom: spacing.md,
     padding: spacing.md,
+  },
+  teamLink: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
+    gap: spacing.md,
+    minHeight: 58,
   },
   teamBadge: {
     alignItems: 'center',

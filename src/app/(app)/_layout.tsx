@@ -1,10 +1,42 @@
+import { useEffect } from 'react';
 import { Redirect, Stack } from 'expo-router';
 import { LoadingState, Screen } from '../../components';
-import { useAppSelector } from '../../features/auth/store/hooks';
+import { useAppDispatch, useAppSelector } from '../../features/auth/store/hooks';
+import {
+  hydrateFavouritesRequested,
+  resetFavourites,
+} from '../../features/favourites/store/favouritesSlice';
 import { theme } from '../../theme';
 
 export default function AuthenticatedLayout() {
+  const dispatch = useAppDispatch();
   const { status, user } = useAppSelector((state) => state.auth);
+  const favouritesUserId = useAppSelector((state) => state.favourites.userId);
+  const favouritesHydrationStatus = useAppSelector(
+    (state) => state.favourites.hydrationStatus,
+  );
+  const userId = user ? String(user.id) : null;
+
+  useEffect(() => {
+    if (
+      userId &&
+      (favouritesUserId !== userId || favouritesHydrationStatus === 'idle')
+    ) {
+      dispatch(hydrateFavouritesRequested(userId));
+    } else if (
+      !userId &&
+      status === 'unauthenticated' &&
+      favouritesUserId !== null
+    ) {
+      dispatch(resetFavourites());
+    }
+  }, [
+    dispatch,
+    favouritesHydrationStatus,
+    favouritesUserId,
+    status,
+    userId,
+  ]);
 
   if (status === 'checking') {
     return (
@@ -16,6 +48,18 @@ export default function AuthenticatedLayout() {
 
   if (!user) {
     return <Redirect href="/(auth)/login" />;
+  }
+
+  if (
+    favouritesUserId !== userId ||
+    favouritesHydrationStatus === 'idle' ||
+    favouritesHydrationStatus === 'loading'
+  ) {
+    return (
+      <Screen keyboardAvoiding={false}>
+        <LoadingState message="Restoring your favourites..." />
+      </Screen>
+    );
   }
 
   return (
