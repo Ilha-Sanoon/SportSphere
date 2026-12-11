@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
+import { expect, test } from '@jest/globals';
 import {
   createFavouritesStorage,
   getFavouriteStorageKey,
@@ -14,14 +13,14 @@ const arsenal = {
 };
 
 function createMemoryAdapter() {
-  const values = new Map();
+  const values = new Map<string, string>();
 
   return {
     values,
-    async getItem(key) {
+    async getItem(key: string) {
       return values.get(key) ?? null;
     },
-    async setItem(key, value) {
+    async setItem(key: string, value: string) {
       values.set(key, value);
     },
   };
@@ -33,10 +32,9 @@ test('favourite summaries persist and hydrate independently per account', async 
 
   await storage.save('user-1', [arsenal, arsenal]);
 
-  assert.deepEqual(await storage.load('user-1'), [arsenal]);
-  assert.deepEqual(await storage.load('user-2'), []);
-  assert.notEqual(
-    getFavouriteStorageKey('user-1'),
+  expect(await storage.load('user-1')).toEqual([arsenal]);
+  expect(await storage.load('user-2')).toEqual([]);
+  expect(getFavouriteStorageKey('user-1')).not.toBe(
     getFavouriteStorageKey('user-2'),
   );
 });
@@ -46,7 +44,7 @@ test('invalid saved JSON rejects instead of silently restoring an empty list', a
   adapter.values.set(getFavouriteStorageKey('user-1'), '{invalid');
   const storage = createFavouritesStorage(adapter);
 
-  await assert.rejects(storage.load('user-1'), SyntaxError);
+  await expect(storage.load('user-1')).rejects.toThrow(SyntaxError);
 });
 
 test('a failed storage write is reported and does not block later writes', async () => {
@@ -54,7 +52,7 @@ test('a failed storage write is reported and does not block later writes', async
   let shouldFail = true;
   const flakyAdapter = {
     ...adapter,
-    async setItem(key, value) {
+    async setItem(key: string, value: string) {
       if (shouldFail) {
         shouldFail = false;
         throw new Error('Storage unavailable');
@@ -65,8 +63,10 @@ test('a failed storage write is reported and does not block later writes', async
   };
   const storage = createFavouritesStorage(flakyAdapter);
 
-  await assert.rejects(storage.save('user-1', [arsenal]), /Storage unavailable/);
+  await expect(storage.save('user-1', [arsenal])).rejects.toThrow(
+    'Storage unavailable',
+  );
   await storage.save('user-1', [arsenal]);
 
-  assert.deepEqual(await storage.load('user-1'), [arsenal]);
+  expect(await storage.load('user-1')).toEqual([arsenal]);
 });
