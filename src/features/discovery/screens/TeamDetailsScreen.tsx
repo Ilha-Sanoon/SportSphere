@@ -1,17 +1,28 @@
 import { Feather } from '@expo/vector-icons';
+import Constants from 'expo-constants';
+import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Pressable,
   RefreshControl,
+  Share,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components';
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Screen,
+} from '../../../components';
 import { useAppDispatch, useAppSelector } from '../../auth/store/hooks';
 import { FavouriteToggle } from '../../favourites/components/FavouriteToggle';
 import { FavouritesStorageNotice } from '../../favourites/components/FavouritesStorageNotice';
@@ -26,13 +37,20 @@ import {
 } from '../../favourites/store/favouritesSlice';
 import { useGetTeamByIdQuery } from '../services/sportsApi';
 import type { FootballTeam } from '../types';
+import {
+  createTeamShareLink,
+  createTeamShareMessage,
+  getTeamLinkScheme,
+  isValidTeamId,
+} from '../../sharing/teamSharing';
 import { radius, spacing, theme, typography } from '../../../theme';
 import { TeamBadge } from '../components/TeamBadge';
 
 export function TeamDetailsScreen() {
   const dispatch = useAppDispatch();
-  const { teamId } = useLocalSearchParams<'/(app)/team/[teamId]'>();
-  const resolvedTeamId = Array.isArray(teamId) ? teamId[0] : teamId;
+  const { teamId } = useLocalSearchParams<{ teamId?: string | string[] }>();
+  const resolvedTeamId = typeof teamId === 'string' ? teamId : null;
+  const validTeamId = isValidTeamId(resolvedTeamId);
   const user = useAppSelector((state) => state.auth.user);
   const userId = user ? String(user.id) : '';
   const favouritesHydrationStatus = useAppSelector(
@@ -48,7 +66,7 @@ export function TeamDetailsScreen() {
     selectIsFavourite(state, resolvedTeamId ?? ''),
   );
   const { data, isError, isFetching, isLoading, refetch } =
-    useGetTeamByIdQuery(resolvedTeamId ?? skipToken);
+    useGetTeamByIdQuery(validTeamId ? resolvedTeamId : skipToken);
   const team = data?.teams?.[0];
   const storageError =
     favouritesHydrationError || favouritesPersistenceError;
@@ -94,7 +112,15 @@ export function TeamDetailsScreen() {
         </View>
       ) : null}
 
-      {isLoading ? (
+      {!validTeamId ? (
+        <EmptyState
+          actionLabel="Back to Discover"
+          description="The team link is missing a valid team ID. Return to Discover and choose a team."
+          iconName="alert-triangle"
+          onAction={() => router.replace('/(app)/(tabs)')}
+          title="Invalid team link"
+        />
+      ) : isLoading ? (
         <LoadingState message="Loading team details..." />
       ) : isError ? (
         <ErrorState
@@ -114,12 +140,17 @@ export function TeamDetailsScreen() {
               dispatch(toggleFavourite({ userId, team }));
             }
           }}
+          onShare={() => {
+            void shareTeam(team);
+          }}
           team={team}
         />
       ) : (
         <EmptyState
+          actionLabel="Back to Discover"
           description="This team may have been removed from the sports directory."
           iconName="shield"
+          onAction={() => router.replace('/(app)/(tabs)')}
           title="Team not found"
         />
       )}
@@ -132,11 +163,13 @@ function TeamProfile({
   isFavourite,
   canToggleFavourite,
   onToggleFavourite,
+  onShare,
 }: {
   team: FootballTeam;
   isFavourite: boolean;
   canToggleFavourite: boolean;
   onToggleFavourite: () => void;
+  onShare: () => void;
 }) {
   const badge = team.strBadge || team.strLogo;
   const bannerImages = [
@@ -244,6 +277,15 @@ function TeamProfile({
           />
         </View>
 
+        <Button
+          accessibilityLabel={`Share ${team.strTeam}`}
+          iconName="share-2"
+          label="Share Team"
+          onPress={onShare}
+          style={styles.shareButton}
+          variant="outline"
+        />
+
         {team.strStadium ? (
           <Card style={styles.stadiumCard}>
             <View style={styles.stadiumIcon}>
@@ -286,6 +328,83 @@ function TeamProfile({
         </Pressable>
       </View>
     </>
+  );
+}
+
+async function shareTeam(team: FootballTeam) {
+  const isExpoGoDevelopment = Boolean(Constants.expoGoConfig?.developer);
+  const linkingUri = Constants.linkingUri;
+  const scheme = getTeamLinkScheme(isExpoGoDevelopment, linkingUri);
+
+  if (__DEV__) {
+    console.info('[SportSphere] Share link runtime configuration', {
+      executionEnvironment: Constants.executionEnvironment,
+      expoGoDeveloper: isExpoGoDevelopment,
+      linkingUriType: typeof linkingUri,
+      linkingUriScheme:
+        typeof linkingUri === 'string' ? linkingUri.split(':', 1)[0] : null,
+      selectedScheme: scheme,
+    });
+  }
+
+  let teamLink: ReturnType<typeof createTeamShareLink>;
+
+  try {
+    teamLink = createTeamShareLink(team.idTeam, Linking.createURL, scheme);
+  } catch (error) {
+    logShareError('Team link validation failed.', error);
+    Alert.alert(
+      'Unable to share team',
+      'This team does not have a valid ID to share.',
+    );
+    return;
+  }
+
+  if (teamLink.generationError) {
+    if (__DEV__) {
+      console.info(
+        '[SportSphere] Development link unavailable; sharing an APK-only fallback.',
+        teamLink.generationError,
+        teamLink.generationError instanceof Error
+          ? teamLink.generationError.stack
+          : undefined,
+      );
+    }
+  }
+
+  const message = createTeamShareMessage(
+    team,
+    teamLink.url,
+    teamLink.requiresInstalledApk,
+  );
+
+  try {
+    const result = await Share.share(
+      { message, title: `Share ${team.strTeam}` },
+      { dialogTitle: `Share ${team.strTeam}` },
+    );
+
+    if (result.action === Share.dismissedAction) {
+      return;
+    }
+  } catch (error) {
+    logShareError('Native Share.share failed.', error);
+    Alert.alert(
+      'Unable to share team',
+      'The share sheet could not be opened. Please try again.',
+    );
+  }
+}
+
+function logShareError(message: string, error: unknown) {
+  if (!__DEV__) {
+    return;
+  }
+
+  console.error(
+    `[SportSphere] ${message}`,
+    error,
+    error instanceof Error ? error.stack : undefined,
   );
 }
 
@@ -480,6 +599,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     padding: spacing.lg,
+  },
+  shareButton: {
+    alignSelf: 'stretch',
   },
   stadiumIcon: {
     alignItems: 'center',

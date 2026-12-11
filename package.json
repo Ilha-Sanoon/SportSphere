@@ -37,7 +37,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --experimental-strip-types --test src/features/favourites/store/__tests__/favouritesSlice.test.mjs src/features/favourites/store/__tests__/favouritesListener.test.mjs src/features/favourites/services/__tests__/favouritesStorageCore.test.mjs"
+    "test": "node --experimental-strip-types --test src/features/favourites/store/__tests__/favouritesSlice.test.mjs src/features/favourites/store/__tests__/favouritesListener.test.mjs src/features/favourites/services/__tests__/favouritesStorageCore.test.mjs src/features/sharing/__tests__/teamSharing.test.mjs"
   },
   "private": true
 }

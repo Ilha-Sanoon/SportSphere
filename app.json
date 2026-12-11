@@ -3,6 +3,7 @@
     "name": "SportSphere",
     "slug": "sportsphere",
     "version": "1.0.0",
+    "scheme": "sportsphere",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -10,6 +11,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.sportsphere.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -28,6 +30,16 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "0a1b7ea8-f813-4c98-9708-5fbaa2da7c00"
+      }
     }
   }
 }

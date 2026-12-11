@@ -1,16 +1,20 @@
 import { useEffect } from 'react';
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, useGlobalSearchParams } from 'expo-router';
 import { LoadingState, Screen } from '../../components';
 import { useAppDispatch, useAppSelector } from '../../features/auth/store/hooks';
 import {
   hydrateFavouritesRequested,
   resetFavourites,
 } from '../../features/favourites/store/favouritesSlice';
+import { getSafeReturnTeamId } from '../../features/sharing/teamSharing';
 import { theme } from '../../theme';
 
 export default function AuthenticatedLayout() {
   const dispatch = useAppDispatch();
   const { status, user } = useAppSelector((state) => state.auth);
+  const { teamId: routeTeamId } = useGlobalSearchParams<{
+    teamId?: string | string[];
+  }>();
   const favouritesUserId = useAppSelector((state) => state.favourites.userId);
   const favouritesHydrationStatus = useAppSelector(
     (state) => state.favourites.hydrationStatus,
@@ -47,7 +51,20 @@ export default function AuthenticatedLayout() {
   }
 
   if (!user) {
-    return <Redirect href="/(auth)/login" />;
+    const returnTeamId = getSafeReturnTeamId(routeTeamId);
+
+    return (
+      <Redirect
+        href={
+          returnTeamId
+            ? {
+                pathname: '/(auth)/login',
+                params: { returnTeamId },
+              }
+            : '/(auth)/login'
+        }
+      />
+    );
   }
 
   if (
