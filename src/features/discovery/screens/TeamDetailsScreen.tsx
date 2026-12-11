@@ -12,17 +12,54 @@ import {
   View,
 } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState, Screen } from '../../../components';
+import { useAppDispatch, useAppSelector } from '../../auth/store/hooks';
+import { FavouriteToggle } from '../../favourites/components/FavouriteToggle';
+import { FavouritesStorageNotice } from '../../favourites/components/FavouritesStorageNotice';
+import {
+  hydrateFavouritesRequested,
+  retryFavouritePersistence,
+  selectFavouritesHydrationError,
+  selectFavouritesHydrationStatus,
+  selectFavouritesPersistenceError,
+  selectIsFavourite,
+  toggleFavourite,
+} from '../../favourites/store/favouritesSlice';
 import { useGetTeamByIdQuery } from '../services/sportsApi';
 import type { FootballTeam } from '../types';
 import { radius, spacing, theme, typography } from '../../../theme';
 import { TeamBadge } from '../components/TeamBadge';
 
 export function TeamDetailsScreen() {
+  const dispatch = useAppDispatch();
   const { teamId } = useLocalSearchParams<'/(app)/team/[teamId]'>();
   const resolvedTeamId = Array.isArray(teamId) ? teamId[0] : teamId;
+  const user = useAppSelector((state) => state.auth.user);
+  const userId = user ? String(user.id) : '';
+  const favouritesHydrationStatus = useAppSelector(
+    selectFavouritesHydrationStatus,
+  );
+  const favouritesHydrationError = useAppSelector(
+    selectFavouritesHydrationError,
+  );
+  const favouritesPersistenceError = useAppSelector(
+    selectFavouritesPersistenceError,
+  );
+  const isFavourite = useAppSelector((state) =>
+    selectIsFavourite(state, resolvedTeamId ?? ''),
+  );
   const { data, isError, isFetching, isLoading, refetch } =
     useGetTeamByIdQuery(resolvedTeamId ?? skipToken);
   const team = data?.teams?.[0];
+  const storageError =
+    favouritesHydrationError || favouritesPersistenceError;
+
+  function retryStorage() {
+    if (favouritesHydrationError && userId) {
+      dispatch(hydrateFavouritesRequested(userId));
+    } else {
+      dispatch(retryFavouritePersistence());
+    }
+  }
 
   return (
     <Screen
@@ -45,6 +82,17 @@ export function TeamDetailsScreen() {
         <Text style={styles.navTitle}>TEAM PROFILE</Text>
         <Text style={styles.navTagline}>SportSphere</Text>
       </View>
+      {storageError ? (
+        <View style={styles.storageNotice}>
+          <FavouritesStorageNotice
+            actionLabel={
+              favouritesHydrationError ? 'Retry loading' : 'Retry save'
+            }
+            message={storageError}
+            onAction={retryStorage}
+          />
+        </View>
+      ) : null}
 
       {isLoading ? (
         <LoadingState message="Loading team details..." />
@@ -56,7 +104,18 @@ export function TeamDetailsScreen() {
           }}
         />
       ) : team ? (
-        <TeamProfile team={team} />
+        <TeamProfile
+          canToggleFavourite={
+            Boolean(userId) && favouritesHydrationStatus === 'ready'
+          }
+          isFavourite={isFavourite}
+          onToggleFavourite={() => {
+            if (userId) {
+              dispatch(toggleFavourite({ userId, team }));
+            }
+          }}
+          team={team}
+        />
       ) : (
         <EmptyState
           description="This team may have been removed from the sports directory."
@@ -68,7 +127,17 @@ export function TeamDetailsScreen() {
   );
 }
 
-function TeamProfile({ team }: { team: FootballTeam }) {
+function TeamProfile({
+  team,
+  isFavourite,
+  canToggleFavourite,
+  onToggleFavourite,
+}: {
+  team: FootballTeam;
+  isFavourite: boolean;
+  canToggleFavourite: boolean;
+  onToggleFavourite: () => void;
+}) {
   const badge = team.strBadge || team.strLogo;
   const bannerImages = [
     team.strBanner,
@@ -129,6 +198,14 @@ function TeamProfile({ team }: { team: FootballTeam }) {
             <ActivityIndicator color={theme.colors.accent} size="large" />
           </View>
         ) : null}
+        <View style={styles.heroFavourite}>
+          <FavouriteToggle
+            disabled={!canToggleFavourite}
+            isFavourite={isFavourite}
+            onPress={onToggleFavourite}
+            teamName={team.strTeam}
+          />
+        </View>
         <View style={styles.heroContent}>
           <Text style={styles.heroEyebrow}>{team.strLeague || 'SOCCER'}</Text>
           <Text style={styles.heroTeamName}>{team.strTeam}</Text>
@@ -269,6 +346,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
+  storageNotice: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.md,
+  },
   hero: {
     backgroundColor: theme.colors.primary,
     height: 244,
@@ -291,6 +372,12 @@ const styles = StyleSheet.create({
     ...absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  heroFavourite: {
+    position: 'absolute',
+    right: spacing.xl,
+    top: spacing.xl,
+    zIndex: 1,
   },
   heroContent: {
     gap: spacing.xs,
